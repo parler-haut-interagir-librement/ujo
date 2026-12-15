@@ -24,6 +24,33 @@ The fuzz target `ujo` gives the decoder and the renderers inputs nobody wrote, f
 composer fuzz -- ujo
 ```
 
+The fuzz target `ujo-inline` holds the inline sanitizer to its budgets, and its output unchanged by a second pass. The
+target `ujo-inline-browser` reads each profile's output with the HTML5 parser of PHP, `Dom\HTMLDocument`, the one
+browsers follow: it finds there only the elements a tool of the profile writes, each attribute one the tool keeps with
+a value its type keeps unchanged. What the sanitizer reads with regular expressions is thus checked against what a
+browser builds of what it writes.
+
+```sh
+composer fuzz -- ujo-inline ujo-inline-browser
+```
+
+### Against symfony/html-sanitizer
+
+`tests/Fuzz/differential/inline-symfony.php` gives the same inputs to the inline sanitizer and to
+symfony/html-sanitizer, configured as close to the `rich` and `raw` profiles as it allows, reads both outputs as a
+browser does, and counts what differs: the text a reader sees, the elements, and what a browser would run. The first
+divergences of each kind are reduced to the shortest input that still diverges. It changes nothing and is run by hand,
+from the monorepo root, with a number of inputs and a seed:
+
+```sh
+php packages/ujo/tests/Fuzz/differential/inline-symfony.php 100000 109
+```
+
+Neither side has written anything a browser would run. Where the texts still differ, the sanitizer reads as a browser
+does and symfony/html-sanitizer does not — a NUL a browser ignores, kept as U+FFFD; an unclosed `<title>` or
+`<plaintext>` that takes in the end of the page Symfony parses it into — or the fragment ends inside a tag, `a<b`,
+which a browser drops and the sanitizer keeps as text.
+
 ## Benchmarks
 
 `UjoBench` decodes, checks and renders documents of 10, 100 and 1 000 blocks of every common type, and a paragraph of
