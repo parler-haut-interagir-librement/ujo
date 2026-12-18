@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97bc4acbb321699cb4b0a25633739c47141a5cad0b01153a5864af91eea3b454 -->
+<!-- phil-dev source-sha256=4649b3848504cb3ba1e364d8e4fcc421290d935476ea5b44cafb58a86298414b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,30 @@
 Tous les changements notables de `phil/ujo` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-18
+
+### Ajouté
+
+- `Ujo::isBlank()` et `Normalizer::isBlank()` : si un document ne montre rien (aucun bloc, ou seulement des blocs vides
+  selon leur type, imbriqués compris), comme un éditeur de blocs écarte les blocs vides à l'enregistrement. Un
+  paragraphe, un titre, une alerte, une citation, un avertissement, une liste, un bloc de code et un tableau sont vides
+  quand leurs textes ne montrent aucun caractère ; une bascule quand son texte et ses blocs le sont ; des colonnes quand
+  leurs blocs le sont ; aucun autre type ne l'est jamais.
+- Le crochet `blank` de `BlockType`, pour un type à vous, et `Html::isBlank()`.
+
+### Sécurité
+
+- L'assainisseur en ligne lit quatre cas de plus comme un navigateur (question 70). Une balise que la fin du fragment
+  coupe, `a<b` ou `<b title="x`, est retirée, là où elle restait en texte. Une valeur n'est entre guillemets que si un
+  guillemet l'ouvre : `title=a"b>` finit à son `>`, là où un guillemet plus loin faisait avaler à la balise le texte
+  qui suit. Un élément retiré court jusqu'à la balise fermante qui le ferme et non jusqu'à celle d'un élément qu'il
+  contient, si bien que `<template><template></template><b>x</b></template>` ne laisse plus passer `<b>x</b>` ;
+  `<svg/>` et `<math/>` ne contiennent rien. Un NUL dans le texte d'une formule devient U+FFFD, hors de ses jetons
+  `mi`, `mo`, `mn`, `ms` et `mtext`, et dans celui de `textarea` et de `title`.
+- Un `InlineTool` qui garderait un gestionnaire d'événement, un attribut dont le nom commence par `on`, lève
+  `InvalidConfiguration` à sa construction : aucune liste blanche d'un outil en ligne, écrite à la main ou lue d'une
+  configuration, ne laisse passer de script.
 
 ## 0.2.0-alpha - 2026-12-15
 

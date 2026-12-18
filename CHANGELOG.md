@@ -6,6 +6,29 @@ All notable changes to `phil/ujo` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.0-alpha - 2026-12-18
+
+### Added
+
+- `Ujo::isBlank()` and `Normalizer::isBlank()`: whether a document shows nothing — no block, or only blocks blank by
+  their type, nested ones included —, as a block editor leaves blank blocks out when it saves. A paragraph, a heading,
+  an alert, a quote, a warning, a list, a code block and a table are blank when their texts show no character; a
+  toggle when its text and its blocks are; columns when their blocks are; every other type never is.
+- The `blank` hook of `BlockType`, for a type of your own, and `Html::isBlank()`.
+
+### Security
+
+- The inline sanitizer reads four more cases as a browser does (question 70). A tag the end of the fragment cuts,
+  `a<b` or `<b title="x`, is dropped, where it was kept as text. A value is quoted only when a quote opens it:
+  `title=a"b>` ends at its `>`, where a later quote made the tag take in the text that follows. A dropped element
+  runs to the end tag that closes it and not to that of one it holds, so that
+  `<template><template></template><b>x</b></template>` no longer lets `<b>x</b>` through; `<svg/>` and `<math/>`
+  hold nothing. A NUL in the text of a formula becomes U+FFFD, outside its tokens `mi`, `mo`, `mn`, `ms` and
+  `mtext`, and in that of `textarea` and `title`.
+- An `InlineTool` that would keep an event handler, an attribute whose name starts with `on`, throws
+  `InvalidConfiguration` when it is built: no allow list of an inline tool, written by hand or read from
+  configuration, lets script through.
+
 ## 0.2.0-alpha - 2026-12-15
 
 The inline sanitizer reads a fragment as the HTML5 tokenizer reads it, where it read some of it otherwise: what a
