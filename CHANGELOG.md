@@ -6,6 +6,18 @@ All notable changes to `phil/ujo` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.0-alpha - 2026-12-26
+
+### Added
+
+- `InvalidDocument::$limit`, the limit a document passes when it holds too much — blocks, levels, items, entries,
+  characters —, null for any other refusal, and `InvalidDocument::exceeding()`: a reader tells a source that is too
+  large from a fault of its own.
+
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Added
